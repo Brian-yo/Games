@@ -159,6 +159,22 @@
 
       // Jalankan fungsi draw setiap 100ms (Game Loop)
       let game = setInterval(draw, 100);
+      // Tambahkan ini di dalam script game Snake kamu
+window.addEventListener('message', function(event) {
+    // Ambil data tombol yang dikirim dari Portfolio
+    const tombol = event.data.key;
+    
+    // Simulasikan logika game berdasarkan tombol
+    // Sesuaikan variabel 'direction' atau function 'changeDirection' dengan kode gamemu
+    if (tombol === 'ArrowUp' && direction !== 'DOWN') direction = 'UP';
+    else if (tombol === 'ArrowDown' && direction !== 'UP') direction = 'DOWN';
+    else if (tombol === 'ArrowLeft' && direction !== 'RIGHT') direction = 'LEFT';
+    else if (tombol === 'ArrowRight' && direction !== 'LEFT') direction = 'RIGHT';
+    
+    // ATAU jika gamemu pakai event listener keyboard biasa,
+    // kita bisa panggil fungsi utamanya langsung, misal: handleInput(tombol);
+});
     </script>
   </body>
 </html>
+
