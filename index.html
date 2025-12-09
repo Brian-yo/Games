@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Snake Sederhana</title>
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #2c3e50;
+        margin: 0;
+        color: white;
+        font-family: "Courier New", Courier, monospace;
+      }
+      canvas {
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        border: 2px solid #ecf0f1;
+        background-color: #34495e;
+      }
+      h1 {
+        margin-bottom: 10px;
+      }
+      .score-board {
+        font-size: 20px;
+        margin-bottom: 20px;
+      }
+      .btn-restart {
+        margin-top: 20px;
+        padding: 10px 20px;
+        background: #e74c3c;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        display: none; /* Sembunyikan saat main */
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🐍 Snake Game</h1>
+    <div class="score-board">Skor: <span id="score">0</span></div>
+
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+    <button class="btn-restart" onclick="location.reload()">Main Lagi</button>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // Ukuran satu kotak (grid)
+      const box = 20;
+
+      // Posisi awal ular
+      let snake = [];
+      snake[0] = { x: 9 * box, y: 10 * box };
+
+      // Posisi makanan secara acak
+      let food = {
+        x: Math.floor(Math.random() * 19 + 1) * box,
+        y: Math.floor(Math.random() * 19 + 1) * box,
+      };
+
+      let score = 0;
+      let d; // Variabel arah (direction)
+
+      // Event listener untuk tombol keyboard
+      document.addEventListener("keydown", direction);
+
+      function direction(event) {
+        let key = event.keyCode;
+        // Mencegah ular berbalik langsung ke arah berlawanan
+        if (key == 37 && d != "RIGHT") d = "LEFT";
+        else if (key == 38 && d != "DOWN") d = "UP";
+        else if (key == 39 && d != "LEFT") d = "RIGHT";
+        else if (key == 40 && d != "UP") d = "DOWN";
+      }
+
+      // Fungsi mengecek tabrakan (dengan tubuh sendiri)
+      function collision(head, array) {
+        for (let i = 0; i < array.length; i++) {
+          if (head.x == array[i].x && head.y == array[i].y) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // Fungsi utama menggambar game
+      function draw() {
+        // Bersihkan canvas setiap frame
+        ctx.fillStyle = "#34495e";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Gambar Ular
+        for (let i = 0; i < snake.length; i++) {
+          ctx.fillStyle = i == 0 ? "#2ecc71" : "white"; // Kepala hijau, badan putih
+          ctx.fillRect(snake[i].x, snake[i].y, box, box);
+
+          ctx.strokeStyle = "#2c3e50";
+          ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+        }
+
+        // Gambar Makanan
+        ctx.fillStyle = "#e74c3c";
+        ctx.fillRect(food.x, food.y, box, box);
+
+        // Posisi kepala ular saat ini
+        let snakeX = snake[0].x;
+        let snakeY = snake[0].y;
+
+        // Logika Gerakan
+        if (d == "LEFT") snakeX -= box;
+        if (d == "UP") snakeY -= box;
+        if (d == "RIGHT") snakeX += box;
+        if (d == "DOWN") snakeY += box;
+
+        // Logika Makan
+        if (snakeX == food.x && snakeY == food.y) {
+          score++;
+          document.getElementById("score").innerText = score;
+          // Generate makanan baru
+          food = {
+            x: Math.floor(Math.random() * 19 + 1) * box,
+            y: Math.floor(Math.random() * 19 + 1) * box,
+          };
+          // Jangan hapus ekor (ular bertambah panjang)
+        } else {
+          // Hapus ekor (ular bergerak tanpa bertambah panjang)
+          snake.pop();
+        }
+
+        // Buat kepala baru
+        let newHead = {
+          x: snakeX,
+          y: snakeY,
+        };
+
+        // Game Over Rules (Tabrak tembok atau tabrak diri sendiri)
+        if (
+          snakeX < 0 ||
+          snakeX > canvas.width - box ||
+          snakeY < 0 ||
+          snakeY > canvas.height - box ||
+          collision(newHead, snake)
+        ) {
+          clearInterval(game);
+          document.querySelector(".btn-restart").style.display = "block";
+          alert("Game Over! Skor kamu: " + score);
+          return; // Hentikan fungsi draw
+        }
+
+        snake.unshift(newHead);
+      }
+
+      // Jalankan fungsi draw setiap 100ms (Game Loop)
+      let game = setInterval(draw, 100);
+    </script>
+  </body>
+</html>
